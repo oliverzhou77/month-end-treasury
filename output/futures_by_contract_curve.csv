@@ -1,0 +1,3 @@
+trade,trades,avg_trade_bp,t,hit_rate,cost_bp,net_sharpe
+2s10s (TU-TY),95,-0.171,-0.326,0.484,0.425,-0.42
+5s30s (FV-WN),95,1.092,1.68,0.611,0.318,0.404
