@@ -1,0 +1,5 @@
+trade,period,coef_bp_per_day,t,trades,avg_trade_bp,median_trade_bp,hit_%,t_avg_trade,net_sharpe
+2y-10y steepener,in,0.021,0.17,347,0.258,-0.006,49.856,0.762,-0.14
+2y-10y steepener,out,0.383,1.84,95,0.739,0.771,57.895,1.32,0.144
+5y-30y steepener,in,0.167,1.123,347,0.766,0.989,54.467,1.872,0.127
+5y-30y steepener,out,0.907,3.548,95,2.212,2.463,64.211,3.358,0.875

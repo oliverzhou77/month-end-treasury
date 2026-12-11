@@ -1,0 +1,11 @@
+contract,period,net_sharpe_base,months_traded_base,net_sharpe_strict,months_traded_strict
+TU,in,0.891,148,0.353,74
+TU,out,0.668,64,0.004,32
+FV,in,0.854,146,0.389,73
+FV,out,0.723,64,0.295,32
+TY,in,0.919,219,0.6,146
+TY,out,0.729,95,0.49,63
+US,in,0.845,219,0.526,146
+US,out,0.593,95,0.392,63
+UB,in,1.115,107,0.835,71
+UB,out,0.537,95,0.365,63

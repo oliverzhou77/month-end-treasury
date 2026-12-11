@@ -1,0 +1,5 @@
+maturity,period,beta_to_us,corr,canada_residual_bp_per_day,t
+10y,in,0.646,0.811,0.096,0.852
+10y,out,0.798,0.849,0.361,2.027
+30y,in,0.487,0.676,0.257,2.06
+30y,out,0.592,0.67,0.928,4.356

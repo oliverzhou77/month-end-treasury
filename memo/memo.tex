@@ -1,0 +1,149 @@
+% Compile with: pdflatex memo.tex (run twice). The figure lives in ./figures/.
+\documentclass[11pt]{article}
+
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{xcolor}
+
+\definecolor{navy}{HTML}{1F3A5F}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries\color{navy}}{\thesection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{1.0em}{0.3em}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\setlist{itemsep=0.15em, topsep=0.25em}
+\captionsetup{font=small, labelfont=bf, skip=4pt}
+\setlength{\tabcolsep}{4.5pt}
+\begin{document}
+
+{\Large\bfseries\color{navy} The Month-End Treasury Effect\par}
+\vspace{0.3em}
+{\small Oliver (Nan) Zhou \quad$\cdot$\quad Date: Dec 9th\par}
+\vspace{0.2em}
+\rule{\linewidth}{0.4pt}
+
+\section{General Summary}
+
+I replicated Hartley and Schwarz (2019) on the GSW zero curve and matched their headline number. To trade on the signal, the strategy holds Treasury ETFs over the last three trading days of each month. It earned a net Sharpe of about 0.89 in 2019 to 2026 in both SHY (1--3 years) and IEF (7--10 years), compared with 0.83 and 0.88 in 2003 to 2018.
+\begin{itemize}
+
+    \item Out-of-sample tests (2019 to 2026) still show the effect at maturities of 2 to 10 years, but the 30-year effect has decayed and turned negative in 2026.
+
+    \item Before 2019 the month-end move is a parallel shift of about 0.8bp a day, so a DV01-neutral curve trade hedges it away. It is a duration timing signal.
+
+    \item Extending the test to the Canadian bond market, where the main domestic index has no month-end extension, shows a smaller effect than in the US before 2019.
+\end{itemize}
+\section{Hypothesis and mechanism}
+
+The Bloomberg Treasury Index (LUATTRUU) adds newly issued bonds and removes bonds whose remaining maturity falls below one year at month end, so index duration increases on that day. Passive funds that track the index must add duration. The hypothesis is that this predictable demand raises Treasury prices into month end. The trade is to buy the ETF a few days before passive funds rebalance and sell at the close on the last trading day of the month.
+
+\section{Data and method}
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lllc}
+\toprule
+Dataset & Sample & Role & Full months \\
+\midrule
+GSW zero curve (Fed, feds200628) & Feb 1990 to Nov 2026 & Replication, main GSW tests & 442 \\
+Bank of Canada zero curve & Feb 1997 to Oct 2026 & Cross-market comparison & 357 \\
+SHY, IEF, TLT (Yahoo, adjusted) & Feb 2003 to Oct 2026 & Tradable check & 285 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+GSW returns are daily excess returns on constant-maturity zeros. To put maturities on a DV01 basis, I divide each return by duration to turn it into a yield move. I measure the effect with an event regression and Newey-West standard errors, setting EOM = 1 on the last three trading days. The regression is
+\[
+  r_t = \alpha + \beta\,\mathrm{EOM}_t + \varepsilon_t,
+\]
+where $\alpha$ is the average return on other days, and $\beta$ is the average return over the last three days minus the average return on other days.
+
+Assumptions:
+\begin{itemize}
+  \item Execution is at the close.
+  \item Transaction costs on GSW zeros are 0.25bp in yield terms per round trip, about one tick in Treasury futures, and one cent per share on ETFs.
+  \item GSW is a fitted curve, so I also ran the trade on Treasury ETFs (SHY, IEF, TLT).
+  \item Positions are one unit of notional. For curve trades, the position is one unit of DV01.
+  \item Sharpe ratios are annualized from daily returns, counting days in cash as zero.
+\end{itemize}
+
+\section{Replication, performance and out-of-sample results}
+
+The average last-day excess returns for 1990 to 2018 are 3.0, 8.8 and 14.0bp at 2, 5 and 10 years, compared with 3, 9 and 14bp in the paper. The table below shows $\beta$ converted to a yield move.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lccc}
+\toprule
+ & \multicolumn{2}{c}{Month-end yield move (bp/day)} & Net Sharpe, 0.25bp \\
+\cmidrule(lr){2-3}
+Maturity & 1990--2018 & 2019--2026 & 2019--2026 \\
+\midrule
+2y  & 0.78 ($t$ = 4.5) & 1.13 ($t$ = 3.6) & 0.90 \\
+5y  & 0.91 ($t$ = 4.6) & 1.18 ($t$ = 3.5) & 0.92 \\
+10y & 0.76 ($t$ = 3.9) & 0.75 ($t$ = 2.3) & 0.55 \\
+30y & 0.74 ($t$ = 4.0) & 0.28 ($t$ = 0.9) & 0.11 \\
+\bottomrule
+\end{tabular}
+\caption{GSW zeros, last three trading days. HAC $t$-stats.}
+\end{table}
+
+The 2-year and 5-year keep their Sharpe out of sample. The 30-year has faded since 2019 and turned negative in 2026.
+
+The next table shows the same trade on Treasury ETFs, net of financing and a one-cent round-trip cost.
+
+\begin{table}[H]
+\centering\small
+\begin{tabular}{lcccccc}
+\toprule
+ & \multicolumn{2}{c}{Extra return in window (bp/day)} & \multicolumn{2}{c}{Net Sharpe, 1 cent} & Net per trade & Buy-and-hold \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+ETF & 2003--18 & 2019--26 & 2003--18 & 2019--26 & 2019--26 (bp) & Sharpe, 2019--26 \\
+\midrule
+SHY (1--3y)  & 1.7 ($t$ = 5.1)  & 2.5 ($t$ = 4.4)  & 0.83 & 0.89 & 4.1  & $-0.53$ \\
+IEF (7--10y) & 6.0 ($t$ = 3.4)  & 8.3 ($t$ = 3.3)  & 0.88 & 0.89 & 18.0 & $-0.26$ \\
+TLT (20y+)   & 12.2 ($t$ = 3.4) & 10.2 ($t$ = 2.0) & 0.87 & 0.48 & 20.7 & $-0.24$ \\
+\bottomrule
+\end{tabular}
+\caption{Treasury ETFs, last three trading days of each month, 191 months in 2003 to 2018 and 94 in 2019 to 2026. HAC $t$-stats.}
+\end{table}
+
+\section{DV01-neutral view and the Canada comparison}
+
+Before 2019 the month-end move is roughly parallel, so a DV01-neutral 2s10s trade earns 0.02bp a day ($t = 0.2$). The bigger price gains at long maturities are a duration effect and do not indicate index extension.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\linewidth]{figures/eom_dv01_by_maturity.png}
+\caption{US month-end yield move by maturity, last three trading days, with 95\% intervals.}
+\end{figure}
+
+Canada's main domestic benchmark, the FTSE Canada Universe, rebalances daily and adds new issues as they are issued, so it has no month-end extension. Government of Canada zeros also rally into month end. Their yields fall 0.4 to 0.7bp a day from 1997 to 2018, compared with 0.8 to 1.1bp in the US. Since 2019 they fall 0.9 to 1.1bp at 10 to 30 years, compared with 0.3 to 0.8bp in the US. A long US, short Canada 10-year trade with matched DV01 is not very profitable, with a Sharpe of 0.21 over 1997 to 2026.
+
+Canadian and US yields move together, with a correlation of 0.8, so some of Canada's month-end rally could be from the US effect. To separate them, I regress Canada's daily move on the US move and look at the residual.
+
+At 10 years, the residual effect is 0.10bp a day before 2019 ($t = 0.9$) and 0.36bp since 2019 ($t = 2.0$). At 30 years it is 0.26bp ($t = 2.1$) and 0.93bp ($t = 4.4$). Canada's long end has had a month-end effect of its own in both periods. At 10 years, the effect has appeared only since 2019. I have not identified the cause. The first things to check are Canadian long-bond supply and month-end rebalancing by pension funds.
+
+\section{Robustness and limitations}
+
+\textbf{Robustness.} The GSW result holds under three checks. Changing the window from 1 to 5 days keeps every $t$-stat above 3.5. Random three-day windows in mid-month, drawn 1,000 times, never earn as much as the real month-end window in 1990 to 2018. Winsorizing daily returns at 1\% and 99\% moves the 10-year coefficient from 7.6bp to 7.5bp.
+
+\textbf{Limitations.} The eight-year out-of-sample window is short. The ETF test covers small size only and ignores market impact. Returns are close to close, so they cannot show what happens around the 4pm index pricing time.
+
+\section{Conclusion and next steps}
+
+For a rates book I would use this as a duration timing input at maturities of 2 to 10 years. In practice that means adding some duration for the last three trading days of each month and taking it off afterwards. First, I will repeat the test on Treasury futures. This needs each contract's own price history from Bloomberg, rolled a few days before first notice. The Yahoo front-contract series I tried holds the expiring contract too long, so I do not rely on its results. Second, I will use intraday futures data around the 4pm pricing time on the last day to see whether the edge is still there.
+
+\vspace{0.4em}
+{\small\textbf{Reference.} Hartley, J. and Schwarz, K. (2019), ``Predictable End-of-Month Treasury Returns,'' Rodney L.\ White Center working paper.\par}
+
+\end{document}

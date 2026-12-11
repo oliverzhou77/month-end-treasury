@@ -1,0 +1,5 @@
+period,strategy,sharpe,max_dd_%
+in,last 3 days,0.898,-10.418
+in,buy and hold,0.579,-19.66
+out,last 3 days,0.645,-4.768
+out,buy and hold,-0.192,-35.43
