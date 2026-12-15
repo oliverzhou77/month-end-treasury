@@ -38,8 +38,10 @@ def held_series(root, roll_days=ROLL_DAYS):
     held = pd.Series(index=days, dtype=object)
     prev = None
     for tk, fnd in zip(chain["ticker"], chain["first_notice"]):
-        # last day in this contract: roll_days trading days before first notice
-        last = days[max(days.searchsorted(fnd) - roll_days, 0)]
+        # last day in this contract: roll_days trading days before first notice.
+        # A contract whose first notice day is after the data ends is held to the end.
+        pos = days.searchsorted(fnd)
+        last = days[max(pos - roll_days, 0)] if pos < len(days) else days[-1]
         held[(days <= last) if prev is None else ((days > prev) & (days <= last))] = tk
         prev = last
     held = held.dropna()
@@ -88,10 +90,11 @@ for root in CONTRACTS:
                      "buy_hold_sharpe": sharpe(r)})
 save(pd.DataFrame(rows).set_index(["contract", "period"]), "futures_by_contract.csv")
 
-# roll timing check: net Sharpe since 2019 if the roll is earlier or later
+# roll timing check: net Sharpe since 2019 if the roll is earlier or later. Any roll three or more
+# days before first notice puts the window in the same contract, so only a later roll can differ.
 START, END = PERIODS["out"]
 rows = []
-for n in (3, 5, 10):
+for n in (1, 3, 5, 10):
     row = {"roll_days_before_notice": n}
     for root in CONTRACTS:
         r, lab, cost, _ = contract(root, n)

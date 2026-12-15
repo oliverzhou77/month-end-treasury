@@ -34,6 +34,7 @@ The write-up is [`memo/memo.pdf`](memo/memo.pdf), three pages.
     python3 03_canada.py
     python3 04_futures_first_pass.py
     python3 05_futures_by_contract.py    # needs Bloomberg data, see below
+    python3 06_number_audit.py           # optional, also needs the Bloomberg data
 
 The scripts are independent. Each one reads from `data/`, prints its tables and saves them to
 `output/`. Together they take about a minute.
@@ -45,6 +46,7 @@ The scripts are independent. Each one reads from `data/`, prints its tables and 
 | `03_canada.py` | Canada against the US on the same sample, and what is left after removing the US move | Section 5 |
 | `04_futures_first_pass.py` | Treasury futures on Yahoo front-contract prices | Not used in the memo |
 | `05_futures_by_contract.py` | Treasury futures contract by contract, rolled before first notice day, from 1990 (WN from 2010) | Table 3 |
+| `06_number_audit.py` | Breaks each memo number into its inputs (window average, other days, standard error, return and volatility behind each Sharpe) and runs side checks. Writes `output/audit/` | Checks only |
 | `common.py` | Shared code for the curve, returns, regression and Sharpe ratio | |
 
 `output/` also has a few results the memo does not quote, such as the cost sensitivity, refunding
